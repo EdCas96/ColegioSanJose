@@ -1,0 +1,50 @@
+﻿@model ColegioSanJose.Models.Expediente
+
+@{
+    ViewData["Title"] = "Crear Expediente";
+}
+
+<h1>Crear Expediente</h1>
+
+<div asp-validation-summary="All" class="text-danger"></div>
+
+<form asp-action="Create" method="post">
+    <div class="form-group">
+        <label asp-for="AlumnoId" class="control-label">Alumno</label>
+        <select asp-for="AlumnoId"
+                class="form-control"
+                asp-items="@(ViewData["AlumnoId"] as SelectList)">
+            <option value="">-- Seleccione un alumno --</option>
+        </select>
+        <span asp-validation-for="AlumnoId" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="MateriaId" class="control-label">Materia</label>
+        <select asp-for="MateriaId"
+                class="form-control"
+                asp-items="@(ViewData["MateriaId"] as SelectList)">
+            <option value="">-- Seleccione una materia --</option>
+        </select>
+        <span asp-validation-for="MateriaId" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="NotaFinal" class="control-label"></label>
+        <input asp-for="NotaFinal" class="form-control" />
+        <span asp-validation-for="NotaFinal" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Observaciones" class="control-label"></label>
+        <textarea asp-for="Observaciones" class="form-control"></textarea>
+        <span asp-validation-for="Observaciones" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary mt-2">Guardar</button>
+    <a asp-action="Index" class="btn btn-secondary mt-2">Volver</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

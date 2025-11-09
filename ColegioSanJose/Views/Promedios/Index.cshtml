@@ -1,0 +1,130 @@
+﻿@model IEnumerable<ColegioSanJose.ViewModels.PromedioAlumnoViewModel>
+
+@{
+    ViewData["Title"] = "Reportes de Promedios por Alumno";
+
+    // Preparamos labels y valores para Chart.js
+    var labels = string.Join(",", Model.Select(m => $"'{m.NombreCompleto.Replace("'", "\\'")}'"));
+    var values = string.Join(",", Model.Select(m => m.PromedioNotas.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+}
+
+<h1>@ViewData["Title"]</h1>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info mt-3">
+        No hay expedientes cargados aún para calcular promedios.
+    </div>
+}
+else
+{
+    <!-- Tabla resumen -->
+    <h4>Tabla de promedios</h4>
+    <table class="table table-striped table-bordered">
+        <thead>
+            <tr>
+                <th>Alumno</th>
+                <th>Cantidad de Materias</th>
+                <th>Promedio</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.NombreCompleto</td>
+                    <td>@item.CantidadMaterias</td>
+                    <td>@item.PromedioNotas</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <hr />
+
+    <!-- Gráfico 1: Barras -->
+    <h4>Gráfico 1: Promedio por alumno (Barras)</h4>
+    <canvas id="chartBarras" class="mb-4"></canvas>
+
+    <!-- Gráfico 2: Porcentaje del total de promedios (Pastel) -->
+    <h4>Gráfico 2: Participación relativa de cada alumno (Pastel)</h4>
+    <canvas id="chartPastel" class="mb-4"></canvas>
+
+    <!-- Gráfico 3: Promedios ordenados (Línea) -->
+    <h4>Gráfico 3: Promedios ordenados (Línea)</h4>
+    <canvas id="chartLinea" class="mb-4"></canvas>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Datos base desde el servidor
+        const labels = [@Html.Raw(labels)];
+        const values = [@Html.Raw(values)];
+
+        // 1) Barras
+        const ctxBar = document.getElementById('chartBarras').getContext('2d');
+        new Chart(ctxBar, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Promedio',
+                    data: values
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        suggestedMax: 10
+                    }
+                }
+            }
+        });
+
+        // 2) Pastel
+        const ctxPie = document.getElementById('chartPastel').getContext('2d');
+        new Chart(ctxPie, {
+            type: 'pie',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: values
+                }]
+            },
+            options: {
+                responsive: true
+            }
+        });
+
+        // 3) Línea (con promedios ordenados de mayor a menor)
+        const ordenados = labels
+            .map((label, i) => ({ label: label, value: values[i] }))
+            .sort((a, b) => b.value - a.value);
+
+        const labelsOrdenados = ordenados.map(x => x.label);
+        const valuesOrdenados = ordenados.map(x => x.value);
+
+        const ctxLine = document.getElementById('chartLinea').getContext('2d');
+        new Chart(ctxLine, {
+            type: 'line',
+            data: {
+                labels: labelsOrdenados,
+                datasets: [{
+                    label: 'Promedio (ordenado)',
+                    data: valuesOrdenados,
+                    fill: false
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        suggestedMax: 10
+                    }
+                }
+            }
+        });
+    </script>
+}

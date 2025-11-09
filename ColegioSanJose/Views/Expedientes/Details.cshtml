@@ -1,0 +1,32 @@
+﻿@model ColegioSanJose.Models.Expediente
+
+@{
+    ViewData["Title"] = "Detalles del Expediente";
+}
+
+<h1>Detalles del Expediente</h1>
+
+<hr />
+
+<dl class="row">
+    <dt class="col-sm-3">Alumno</dt>
+    <dd class="col-sm-9">
+        @(Model.Alumno != null ? Model.Alumno.Nombre + " " + Model.Alumno.Apellido : "—")
+    </dd>
+
+    <dt class="col-sm-3">Materia</dt>
+    <dd class="col-sm-9">
+        @(Model.Materia != null ? Model.Materia.NombreMateria : "—")
+    </dd>
+
+    <dt class="col-sm-3">Nota Final</dt>
+    <dd class="col-sm-9">@Model.NotaFinal</dd>
+
+    <dt class="col-sm-3">Observaciones</dt>
+    <dd class="col-sm-9">@Model.Observaciones</dd>
+</dl>
+
+<p>
+    <a asp-action="Edit" asp-route-id="@Model.ExpedienteId" class="btn btn-primary">Editar</a>
+    <a asp-action="Index" class="btn btn-secondary">Volver al listado</a>
+</p>
